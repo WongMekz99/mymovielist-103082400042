@@ -2,6 +2,7 @@
 
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../models/film.dart';
@@ -25,6 +26,19 @@ Color warnaGenre(String genre) {
   }
 }
 
+/// Menampilkan gambar dari path lokal (Android/iOS) atau blob URL (Web).
+Widget buildGambarDariPath(
+  String path, {
+  double? width,
+  double? height,
+  BoxFit fit = BoxFit.cover,
+}) {
+  if (kIsWeb) {
+    return Image.network(path, width: width, height: height, fit: fit);
+  }
+  return Image.file(File(path), width: width, height: height, fit: fit);
+}
+
 /// Widget reusable untuk menampilkan poster film dari path lokal atau placeholder ikon.
 class PosterFilmWidget extends StatelessWidget {
   final Film film;
@@ -45,17 +59,12 @@ class PosterFilmWidget extends StatelessWidget {
     final accent = warnaGenre(film.genre);
     final path = film.posterPath;
     final hasValidFile =
-        path != null && path.isNotEmpty && File(path).existsSync();
+        path != null && path.isNotEmpty && (kIsWeb || File(path).existsSync());
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
       child: hasValidFile
-          ? Image.file(
-              File(path),
-              width: width,
-              height: height,
-              fit: BoxFit.cover,
-            )
+          ? buildGambarDariPath(path, width: width, height: height)
           : Container(
               width: width,
               height: height,

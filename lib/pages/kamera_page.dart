@@ -1,12 +1,11 @@
 // Halaman KameraFilmPage untuk mengambil foto poster film dengan preview, switch kamera, thumbnail 60x60, dan ModalBottomSheet.
 
-import 'dart:io';
-
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/film_controller.dart';
+import '../widgets/kartu_film.dart';
 
 class KameraFilmPage extends StatefulWidget {
   final String filmId;
@@ -171,7 +170,7 @@ class _KameraFilmPageState extends State<KameraFilmPage> {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(14),
-                    child: Image.file(File(path), fit: BoxFit.contain),
+                    child: buildGambarDariPath(path, fit: BoxFit.contain),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -302,8 +301,8 @@ class _KameraFilmPageState extends State<KameraFilmPage> {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
-                      child: Image.file(
-                        File(_pathFotoTerakhir!),
+                      child: buildGambarDariPath(
+                        _pathFotoTerakhir!,
                         width: 60,
                         height: 60,
                         fit: BoxFit.cover,
