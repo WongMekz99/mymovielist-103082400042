@@ -20,7 +20,7 @@ Aplikasi mobile berbasis Flutter untuk mencatat, mengelola, menyaring, dan memot
 2. **Daftar Film (CRUD, Filter, Pencarian & Pengurutan)**
    - **Tambah Film**: FAB menampilkan Snackbar `"Mau tambah film?"` dengan action `"TAMBAH"` menuju Dialog Form (Judul dengan validasi min. 2 karakter, Dropdown 5 genre, Slider rating `0.0–10.0` step `0.5`, DatePicker tanggal tonton, Catatan).
    - **Interaksi Gesture**: `onTap` (Detail Film), `onLongPress` (Edit Film pre-filled), `onDoubleTap` (Dialog konfirmasi Hapus).
-   - **Filter & Bonus**: Chip filter genre reaktif, Search bar pencarian judul reaktif, opsi pengurutan (Terbaru, Rating Tertinggi, Judul A-Z), Empty State ilustratif, dan Hero Animation.
+   - **Filter & Bonus**: Chip filter genre reaktif, chip **Favorit (≥ 8.5)** berbasis `filterFavorit`, Search bar pencarian judul reaktif, opsi pengurutan (Terbaru, Rating Tertinggi, Judul A-Z), Empty State ilustratif, dan Hero Animation.
 3. **Detail Film & Integrasi Kamera**
    - Menampilkan poster (atau placeholder), judul besar, chip genre berwarna, rating bintang, tanggal tonton, dan catatan di dalam `Card`.
    - **KameraFilmPage**: Preview kamera belakang (default), tombol Switch Camera (depan/belakang tanpa restart), tombol Capture dengan thumbnail `60x60` di pojok kanan atas, serta `ModalBottomSheet` pratinjau full-size dengan tombol `Close` dan `Gunakan Foto Ini`.
@@ -67,22 +67,20 @@ test/
 
 ## Screenshot Aplikasi
 
-> Letakkan minimal 5 screenshot hasil running di emulator pada folder `docs/screenshots/` dengan nama file berikut:
-
-| Beranda | Daftar Film | Dialog Tambah |
+| Beranda | Daftar Film & Filter Favorit | Dialog Tambah Film |
 | :---: | :---: | :---: |
 | ![Beranda](docs/screenshots/01_beranda.png) | ![Daftar Film](docs/screenshots/02_daftar_film.png) | ![Tambah Film](docs/screenshots/03_tambah_film.png) |
 
-| Detail Film | Kamera Poster | Profil & Dark Mode |
-| :---: | :---: | :---: |
-| ![Detail Film](docs/screenshots/04_detail_film.png) | ![Kamera](docs/screenshots/05_kamera.png) | ![Profil](docs/screenshots/06_profil.png) |
+| Detail Film | Edit Film | Profil (Light Mode) | Profil (Dark Mode) |
+| :---: | :---: | :---: | :---: |
+| ![Detail Film](docs/screenshots/04_detail_film.png) | ![Edit Film](docs/screenshots/05_edit_film.png) | ![Profil Light](docs/screenshots/06_profil.png) | ![Profil Dark](docs/screenshots/07_profil_dark.png) |
 
 ## Cara Menjalankan Aplikasi
 
 1. Pastikan Flutter SDK telah terpasang (`flutter doctor`).
 2. Clone repository ini:
    ```bash
-   git clone https://github.com/<username>/mymovielist-103082400042.git
+   git clone https://github.com/WongMekz99/mymovielist-103082400042.git
    cd mymovielist-103082400042
    ```
 3. Install dependencies:
