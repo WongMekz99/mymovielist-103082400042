@@ -19,6 +19,9 @@ class FilmController extends GetxController {
   /// Opsi pengurutan aktif: 'tgl_desc', 'rating_desc', 'judul_asc' (Bonus X.4).
   var sortBy = 'tgl_desc'.obs;
 
+  /// Status filter hanya film favorit (rating >= 8.5) menggunakan filterFavorit.
+  var hanyaFavorit = false.obs;
+
   /// Status mode gelap aplikasi (Bonus X.3).
   var isDarkMode = false.obs;
 
@@ -75,10 +78,13 @@ class FilmController extends GetxController {
     ]);
   }
 
-  /// Mengembalikan daftar film setelah diterapkan filter genre, pencarian judul, dan pengurutan.
+  /// Mengembalikan daftar film setelah diterapkan filter favorit, genre, pencarian judul, dan pengurutan.
   List<Film> get filmTersaring {
+    final sumber = hanyaFavorit.value
+        ? filterFavorit(daftarFilm, 8.5)
+        : List<Film>.from(daftarFilm);
     final query = searchQuery.value.trim().toLowerCase();
-    final hasil = daftarFilm.where((film) {
+    final hasil = sumber.where((film) {
       final cocokGenre =
           filterGenre.value.isEmpty || film.genre == filterGenre.value;
       final cocokJudul =
@@ -86,19 +92,21 @@ class FilmController extends GetxController {
       return cocokGenre && cocokJudul;
     }).toList();
 
-    switch (sortBy.value) {
-      case 'rating_desc':
-        hasil.sort((a, b) => b.rating.compareTo(a.rating));
-        break;
-      case 'judul_asc':
-        hasil.sort(
-          (a, b) => a.judul.toLowerCase().compareTo(b.judul.toLowerCase()),
-        );
-        break;
-      case 'tgl_desc':
-      default:
-        hasil.sort((a, b) => b.tglTonton.compareTo(a.tglTonton));
-        break;
+    if (!hanyaFavorit.value) {
+      switch (sortBy.value) {
+        case 'rating_desc':
+          hasil.sort((a, b) => b.rating.compareTo(a.rating));
+          break;
+        case 'judul_asc':
+          hasil.sort(
+            (a, b) => a.judul.toLowerCase().compareTo(b.judul.toLowerCase()),
+          );
+          break;
+        case 'tgl_desc':
+        default:
+          hasil.sort((a, b) => b.tglTonton.compareTo(a.tglTonton));
+          break;
+      }
     }
 
     return hasil;
@@ -212,6 +220,11 @@ class FilmController extends GetxController {
   /// Mengubah opsi pengurutan daftar film.
   void gantiUrutan(String urutan) {
     sortBy.value = urutan;
+  }
+
+  /// Mengaktifkan atau menonaktifkan filter film favorit (rating >= 8.5).
+  void toggleFavorit() {
+    hanyaFavorit.value = !hanyaFavorit.value;
   }
 
   /// Mengganti tema terang/gelap secara reaktif via GetX.

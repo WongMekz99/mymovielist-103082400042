@@ -127,15 +127,33 @@ class _FilmListPageState extends State<FilmListPage> {
           ),
           // Chip Filter Genre Reaktif
           const ChipFilter(),
-          // Opsi Pengurutan (Bonus X.4)
+          // Opsi Filter Favorit & Pengurutan (Modul 3 filterFavorit + Bonus X.4)
           SizedBox(
             height: 42,
             child: Obx(() {
               final urutan = _controller.sortBy.value;
+              final favoritAktif = _controller.hanyaFavorit.value;
               return ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 children: [
+                  FilterChip(
+                    avatar: Icon(
+                      favoritAktif
+                          ? Icons.star_rounded
+                          : Icons.star_outline_rounded,
+                      size: 16,
+                      color: favoritAktif ? Colors.amber.shade700 : null,
+                    ),
+                    label: const Text(
+                      'Favorit (≥ 8.5)',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                    selected: favoritAktif,
+                    visualDensity: VisualDensity.compact,
+                    onSelected: (_) => _controller.toggleFavorit(),
+                  ),
+                  const SizedBox(width: 8),
                   const Center(
                     child: Padding(
                       padding: EdgeInsets.only(right: 8),
@@ -144,20 +162,29 @@ class _FilmListPageState extends State<FilmListPage> {
                   ),
                   _ChipUrutan(
                     label: 'Terbaru',
-                    terpilih: urutan == 'tgl_desc',
-                    onTap: () => _controller.gantiUrutan('tgl_desc'),
+                    terpilih: !favoritAktif && urutan == 'tgl_desc',
+                    onTap: () {
+                      _controller.hanyaFavorit.value = false;
+                      _controller.gantiUrutan('tgl_desc');
+                    },
                   ),
                   const SizedBox(width: 8),
                   _ChipUrutan(
                     label: 'Rating Tertinggi',
-                    terpilih: urutan == 'rating_desc',
-                    onTap: () => _controller.gantiUrutan('rating_desc'),
+                    terpilih: !favoritAktif && urutan == 'rating_desc',
+                    onTap: () {
+                      _controller.hanyaFavorit.value = false;
+                      _controller.gantiUrutan('rating_desc');
+                    },
                   ),
                   const SizedBox(width: 8),
                   _ChipUrutan(
                     label: 'Judul A-Z',
-                    terpilih: urutan == 'judul_asc',
-                    onTap: () => _controller.gantiUrutan('judul_asc'),
+                    terpilih: !favoritAktif && urutan == 'judul_asc',
+                    onTap: () {
+                      _controller.hanyaFavorit.value = false;
+                      _controller.gantiUrutan('judul_asc');
+                    },
                   ),
                 ],
               );
@@ -172,11 +199,13 @@ class _FilmListPageState extends State<FilmListPage> {
                 return _EmptyStateFilm(
                   sedangFilter:
                       _controller.filterGenre.value.isNotEmpty ||
-                      _controller.searchQuery.value.isNotEmpty,
+                      _controller.searchQuery.value.isNotEmpty ||
+                      _controller.hanyaFavorit.value,
                   onResetFilter: () {
                     _searchController.clear();
                     _controller.ubahPencarian('');
                     _controller.filterGenre.value = '';
+                    _controller.hanyaFavorit.value = false;
                   },
                 );
               }
