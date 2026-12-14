@@ -1,0 +1,63 @@
+// Entry point aplikasi MyMovieList dengan GetMaterialApp, dependency injection GetX, dan tema konsisten.
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import 'controllers/film_controller.dart';
+import 'pages/home_page.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  Get.put(FilmController());
+  runApp(const MyMovieListApp());
+}
+
+class MyMovieListApp extends StatelessWidget {
+  const MyMovieListApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const seedColor = Color(0xFF4F46E5);
+
+    return GetMaterialApp(
+      title: 'MyMovieList',
+      debugShowCheckedModeBanner: false,
+      themeMode: ThemeMode.light,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: seedColor,
+          brightness: Brightness.light,
+        ),
+        appBarTheme: const AppBarTheme(centerTitle: false, elevation: 0),
+        cardTheme: CardThemeData(
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      ),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: seedColor,
+          brightness: Brightness.dark,
+        ),
+        appBarTheme: const AppBarTheme(centerTitle: false, elevation: 0),
+        cardTheme: CardThemeData(
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      ),
+      home: const HomePage(),
+    );
+  }
+}
