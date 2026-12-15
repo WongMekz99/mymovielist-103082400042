@@ -71,9 +71,9 @@ test/
 | :---: | :---: | :---: |
 | ![Beranda](docs/screenshots/01_beranda.png) | ![Daftar Film](docs/screenshots/02_daftar_film.png) | ![Tambah Film](docs/screenshots/03_tambah_film.png) |
 
-| Detail Film | Edit Film | Profil (Light Mode) | Profil (Dark Mode) |
-| :---: | :---: | :---: | :---: |
-| ![Detail Film](docs/screenshots/04_detail_film.png) | ![Edit Film](docs/screenshots/05_edit_film.png) | ![Profil Light](docs/screenshots/06_profil.png) | ![Profil Dark](docs/screenshots/07_profil_dark.png) |
+| Detail Film | Edit Film | Kamera Poster | Profil (Light Mode) | Profil (Dark Mode) |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Detail Film](docs/screenshots/04_detail_film.png) | ![Edit Film](docs/screenshots/05_edit_film.png) | ![Kamera Poster](docs/screenshots/08_kamera.png) | ![Profil Light](docs/screenshots/06_profil.png) | ![Profil Dark](docs/screenshots/07_profil_dark.png) |
 
 ## Cara Menjalankan Aplikasi
 
