@@ -1,12 +1,12 @@
-// Halaman Tab Daftar Film dengan search bar reaktif, chip filter genre, sort option, ListView CRUD, dan FAB dialog tambah film.
+// Halaman Tab Daftar Film dengan search bar reaktif, chip filter genre & favorit, sort option, ListView CRUD SQLite, dan ModalBottomSheet Tambah/Edit.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/film_controller.dart';
 import '../models/film.dart';
-import '../utils/statistik.dart';
 import '../widgets/chip_filter.dart';
+import '../widgets/film_form_sheet.dart';
 import '../widgets/kartu_film.dart';
 import 'film_detail_page.dart';
 import 'film_edit_page.dart';
@@ -43,18 +43,25 @@ class _FilmListPageState extends State<FilmListPage> {
         behavior: SnackBarBehavior.floating,
         action: SnackBarAction(
           label: 'TAMBAH',
-          onPressed: _bukaDialogTambahFilm,
+          onPressed: () => _bukaFormSheet(),
         ),
       ),
     );
   }
 
-  /// Membuka Dialog Form untuk menambahkan film baru.
-  void _bukaDialogTambahFilm() {
-    Get.dialog(const _DialogTambahFilm(), barrierDismissible: false);
+  /// Membuka ModalBottomSheet formulir untuk Tambah (film == null) atau Edit (film != null).
+  void _bukaFormSheet({Film? film}) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => FilmFormSheet(film: film),
+    );
   }
 
-  /// Menampilkan dialog konfirmasi hapus saat item film di-double tap.
+  /// Menampilkan dialog konfirmasi hapus sebelum menghapus data berdasarkan ID.
   void _konfirmasiHapus(Film film) {
     Get.dialog(
       AlertDialog(
@@ -194,6 +201,10 @@ class _FilmListPageState extends State<FilmListPage> {
           // Daftar Film Reaktif via Obx
           Expanded(
             child: Obx(() {
+              if (_controller.isLoading.value) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
               final films = _controller.filmTersaring;
               if (films.isEmpty) {
                 return _EmptyStateFilm(
@@ -220,6 +231,8 @@ class _FilmListPageState extends State<FilmListPage> {
                     onTap: () => Get.to(() => FilmDetailPage(filmId: film.id)),
                     onLongPress: () => Get.to(() => FilmEditPage(film: film)),
                     onDoubleTap: () => _konfirmasiHapus(film),
+                    onEdit: () => _bukaFormSheet(film: film),
+                    onDelete: () => _konfirmasiHapus(film),
                   );
                 },
               );
@@ -326,176 +339,6 @@ class _EmptyStateFilm extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Dialog Form tambah film baru dengan validasi judul, dropdown genre, slider rating, dan date picker.
-class _DialogTambahFilm extends StatefulWidget {
-  const _DialogTambahFilm();
-
-  @override
-  State<_DialogTambahFilm> createState() => _DialogTambahFilmState();
-}
-
-class _DialogTambahFilmState extends State<_DialogTambahFilm> {
-  final TextEditingController _judulController = TextEditingController();
-  final TextEditingController _catatanController = TextEditingController();
-
-  final RxString _genre = daftarGenreFilm.first.obs;
-  final RxDouble _rating = 7.5.obs;
-  final Rx<DateTime> _tglTonton = DateTime.now().obs;
-  final RxnString _errorJudul = RxnString();
-
-  @override
-  void dispose() {
-    _judulController.dispose();
-    _catatanController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pilihTanggal() async {
-    final terpilih = await showDatePicker(
-      context: context,
-      initialDate: _tglTonton.value,
-      firstDate: DateTime(1990),
-      lastDate: DateTime(2100),
-    );
-    if (terpilih != null) {
-      _tglTonton.value = terpilih;
-    }
-  }
-
-  void _simpanFilm() {
-    final c = Get.find<FilmController>();
-    final judul = _judulController.text.trim();
-
-    if (judul.length < 2) {
-      _errorJudul.value = 'Judul wajib diisi minimal 2 karakter';
-      c.tampilkanErrorValidasi('Judul film minimal harus 2 karakter.');
-      return;
-    }
-
-    _errorJudul.value = null;
-    final filmBaru = Film(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      judul: judul,
-      genre: _genre.value,
-      rating: _rating.value,
-      tglTonton: _tglTonton.value,
-      catatan: _catatanController.text.trim(),
-    );
-
-    Get.back();
-    c.tambahFilm(filmBaru);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text(
-        'Tambah Film Baru',
-        style: TextStyle(fontWeight: FontWeight.bold),
-      ),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Obx(
-                () => TextField(
-                  controller: _judulController,
-                  onChanged: (value) {
-                    if (value.trim().length >= 2 && _errorJudul.value != null) {
-                      _errorJudul.value = null;
-                    }
-                  },
-                  decoration: InputDecoration(
-                    labelText: 'Judul Film *',
-                    hintText: 'Contoh: Oppenheimer',
-                    prefixIcon: const Icon(Icons.movie_outlined),
-                    errorText: _errorJudul.value,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Obx(
-                () => DropdownButtonFormField<String>(
-                  initialValue: _genre.value,
-                  decoration: const InputDecoration(
-                    labelText: 'Genre',
-                    prefixIcon: Icon(Icons.category_outlined),
-                  ),
-                  items: daftarGenreFilm
-                      .map(
-                        (g) =>
-                            DropdownMenuItem<String>(value: g, child: Text(g)),
-                      )
-                      .toList(),
-                  onChanged: (val) {
-                    if (val != null) _genre.value = val;
-                  },
-                ),
-              ),
-              const SizedBox(height: 12),
-              Obx(
-                () => Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Rating',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        Text(
-                          '${_rating.value.toStringAsFixed(1)} / 10.0',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                    Slider(
-                      value: _rating.value,
-                      min: 0.0,
-                      max: 10.0,
-                      divisions: 20,
-                      label: _rating.value.toStringAsFixed(1),
-                      onChanged: (val) => _rating.value = val,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 4),
-              Obx(
-                () => OutlinedButton.icon(
-                  onPressed: _pilihTanggal,
-                  icon: const Icon(Icons.calendar_month_outlined),
-                  label: Text(
-                    'Tanggal Tonton: ${formatTanggal(_tglTonton.value)}',
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _catatanController,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Catatan',
-                  hintText: 'Tulis kesan atau ulasan singkat...',
-                  alignLabelWithHint: true,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Get.back(), child: const Text('BATAL')),
-        FilledButton(onPressed: _simpanFilm, child: const Text('SIMPAN')),
-      ],
     );
   }
 }

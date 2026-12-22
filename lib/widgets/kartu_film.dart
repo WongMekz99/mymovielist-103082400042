@@ -90,12 +90,14 @@ class PosterFilmWidget extends StatelessWidget {
   }
 }
 
-/// Kartu film reusable untuk ListView Daftar Film dengan dukungan Hero animation dan gesture CRUD.
+/// Kartu film reusable untuk ListView Daftar Film dengan dukungan Hero animation, tombol Edit/Delete, dan gesture CRUD.
 class KartuFilm extends StatelessWidget {
   final Film film;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
   final VoidCallback onDoubleTap;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   const KartuFilm({
     super.key,
@@ -103,6 +105,8 @@ class KartuFilm extends StatelessWidget {
     required this.onTap,
     required this.onLongPress,
     required this.onDoubleTap,
+    this.onEdit,
+    this.onDelete,
   });
 
   @override
@@ -220,9 +224,32 @@ class KartuFilm extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: theme.colorScheme.onSurfaceVariant,
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (onEdit != null)
+                    IconButton(
+                      tooltip: 'Edit Film',
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(
+                        Icons.edit_outlined,
+                        size: 20,
+                        color: theme.colorScheme.primary,
+                      ),
+                      onPressed: onEdit,
+                    ),
+                  if (onDelete != null)
+                    IconButton(
+                      tooltip: 'Hapus Film',
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(
+                        Icons.delete_outline_rounded,
+                        size: 20,
+                        color: Colors.red.shade600,
+                      ),
+                      onPressed: onDelete,
+                    ),
+                ],
               ),
             ],
           ),

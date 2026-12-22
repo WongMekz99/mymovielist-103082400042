@@ -39,4 +39,30 @@ class Film {
       posterPath: posterPath ?? this.posterPath,
     );
   }
+
+  /// Mengonversi objek Film menjadi Map untuk disimpan ke tabel SQLite `films`.
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'judul': judul,
+      'genre': genre,
+      'rating': rating,
+      'tgl_tonton': tglTonton.toIso8601String(),
+      'catatan': catatan,
+      'poster_path': posterPath,
+    };
+  }
+
+  /// Membangun objek Film dari satu baris Map hasil query tabel SQLite `films`.
+  factory Film.fromMap(Map<String, dynamic> map) {
+    return Film(
+      id: map['id'] as String,
+      judul: map['judul'] as String,
+      genre: map['genre'] as String,
+      rating: (map['rating'] as num).toDouble(),
+      tglTonton: DateTime.parse(map['tgl_tonton'] as String),
+      catatan: (map['catatan'] as String?) ?? '',
+      posterPath: map['poster_path'] as String?,
+    );
+  }
 }

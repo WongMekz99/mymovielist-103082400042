@@ -1,14 +1,24 @@
-// Controller GetX utama untuk mengelola state reaktif daftar film, filter, pencarian, pengurutan, dan tema.
+// Controller GetX utama untuk mengelola state reaktif daftar film berbasis SQLite (sqflite), filter, pencarian, pengurutan, dan tema.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../helpers/film_database_helper.dart';
 import '../models/film.dart';
 import '../utils/statistik.dart';
 
 class FilmController extends GetxController {
-  /// Daftar film reaktif utama (sumber kebenaran tunggal untuk seluruh UI).
+  final FilmDatabaseHelper _dbHelper;
+
+  FilmController({FilmDatabaseHelper? dbHelper})
+    : _dbHelper = dbHelper ?? FilmDatabaseHelper();
+
+  /// Daftar film reaktif utama (disinkronkan dengan SQLite `films`).
   var daftarFilm = <Film>[].obs;
+
+  /// Status pemuatan data dari basis data lokal SQLite.
+  var isLoading = false.obs;
 
   /// Genre aktif untuk penyaringan (string kosong berarti menampilkan semua genre).
   var filterGenre = ''.obs;
@@ -28,11 +38,29 @@ class FilmController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _muatDataAwal();
+    muatDaftarFilm();
   }
 
-  /// Mengisi data awal contoh di dalam controller agar tidak hardcoded di widget UI.
-  void _muatDataAwal() {
+  /// Memuat seluruh data film dari database SQLite lokal.
+  Future<void> muatDaftarFilm() async {
+    if (kIsWeb) {
+      if (daftarFilm.isEmpty) {
+        _muatFallbackWeb();
+      }
+      return;
+    }
+
+    isLoading.value = true;
+    try {
+      final hasil = await _dbHelper.readItem();
+      daftarFilm.assignAll(hasil);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// Fallback data in-memory khusus jika dijalankan di browser Web (sqflite khusus Android/iOS).
+  void _muatFallbackWeb() {
     daftarFilm.assignAll([
       Film(
         id: 'film-1',
@@ -131,12 +159,19 @@ class FilmController extends GetxController {
     return daftarFilm[index];
   }
 
-  /// Menambahkan film baru ke daftar reaktif dan menampilkan snackbar hijau.
-  void tambahFilm(Film film) {
-    daftarFilm.insert(0, film);
+  /// Menambahkan film baru ke SQLite lalu menyegarkan daftar reaktif dan menampilkan snackbar hijau.
+  Future<void> tambahFilm(Film film) async {
+    if (!kIsWeb) {
+      await _dbHelper.addItem(film);
+      final terbaru = await _dbHelper.readItem();
+      daftarFilm.assignAll(terbaru);
+    } else {
+      daftarFilm.insert(0, film);
+    }
+
     Get.snackbar(
       'Film Ditambahkan',
-      '"${film.judul}" berhasil masuk ke katalog MyMovieList.',
+      '"${film.judul}" berhasil disimpan ke katalog MyMovieList.',
       backgroundColor: Colors.green.shade600,
       colorText: Colors.white,
       icon: const Icon(Icons.check_circle, color: Colors.white),
@@ -146,61 +181,85 @@ class FilmController extends GetxController {
     );
   }
 
-  /// Memperbarui data film yang sudah ada berdasarkan id dan menampilkan snackbar biru.
-  void updateFilm(Film filmBaru) {
-    final index = daftarFilm.indexWhere((f) => f.id == filmBaru.id);
-    if (index != -1) {
-      daftarFilm[index] = filmBaru;
-      daftarFilm.refresh();
-      Get.snackbar(
-        'Film Diperbarui',
-        'Perubahan pada "${filmBaru.judul}" berhasil disimpan.',
-        backgroundColor: Colors.blue.shade700,
-        colorText: Colors.white,
-        icon: const Icon(Icons.edit_note, color: Colors.white),
-        snackPosition: SnackPosition.BOTTOM,
-        margin: const EdgeInsets.all(12),
-        duration: const Duration(seconds: 2),
-      );
+  /// Memperbarui data film di SQLite berdasarkan id lalu menyegarkan daftar reaktif.
+  Future<void> updateFilm(Film filmBaru) async {
+    if (!kIsWeb) {
+      await _dbHelper.updateItem(filmBaru);
+      final terbaru = await _dbHelper.readItem();
+      daftarFilm.assignAll(terbaru);
+    } else {
+      final index = daftarFilm.indexWhere((f) => f.id == filmBaru.id);
+      if (index != -1) {
+        daftarFilm[index] = filmBaru;
+        daftarFilm.refresh();
+      }
     }
+
+    Get.snackbar(
+      'Film Diperbarui',
+      'Perubahan pada "${filmBaru.judul}" berhasil disimpan.',
+      backgroundColor: Colors.blue.shade700,
+      colorText: Colors.white,
+      icon: const Icon(Icons.edit_note, color: Colors.white),
+      snackPosition: SnackPosition.BOTTOM,
+      margin: const EdgeInsets.all(12),
+      duration: const Duration(seconds: 2),
+    );
   }
 
-  /// Menghapus film berdasarkan id dan menampilkan snackbar oranye.
-  void hapusFilm(String id) {
-    final index = daftarFilm.indexWhere((f) => f.id == id);
-    if (index != -1) {
-      final judulDihapus = daftarFilm[index].judul;
-      daftarFilm.removeAt(index);
-      Get.snackbar(
-        'Film Dihapus',
-        '"$judulDihapus" telah dihapus dari katalog.',
-        backgroundColor: Colors.orange.shade800,
-        colorText: Colors.white,
-        icon: const Icon(Icons.delete_outline, color: Colors.white),
-        snackPosition: SnackPosition.BOTTOM,
-        margin: const EdgeInsets.all(12),
-        duration: const Duration(seconds: 2),
-      );
+  /// Menghapus film dari SQLite berdasarkan id lalu menyegarkan daftar reaktif.
+  Future<void> hapusFilm(String id) async {
+    final target = cariFilmById(id);
+    if (target == null) return;
+
+    if (!kIsWeb) {
+      await _dbHelper.deleteItem(id);
+      final terbaru = await _dbHelper.readItem();
+      daftarFilm.assignAll(terbaru);
+    } else {
+      daftarFilm.removeWhere((f) => f.id == id);
     }
+
+    Get.snackbar(
+      'Film Dihapus',
+      '"${target.judul}" telah dihapus dari katalog.',
+      backgroundColor: Colors.orange.shade800,
+      colorText: Colors.white,
+      icon: const Icon(Icons.delete_outline, color: Colors.white),
+      snackPosition: SnackPosition.BOTTOM,
+      margin: const EdgeInsets.all(12),
+      duration: const Duration(seconds: 2),
+    );
   }
 
-  /// Memperbarui path poster film dari hasil jepretan kamera dan menampilkan snackbar ungu.
-  void setPosterPath(String id, String path) {
-    final index = daftarFilm.indexWhere((f) => f.id == id);
-    if (index != -1) {
-      daftarFilm[index] = daftarFilm[index].copyWith(posterPath: path);
-      daftarFilm.refresh();
-      Get.snackbar(
-        'Poster Disimpan',
-        'Poster untuk "${daftarFilm[index].judul}" berhasil diperbarui.',
-        backgroundColor: Colors.deepPurple.shade600,
-        colorText: Colors.white,
-        icon: const Icon(Icons.photo_camera, color: Colors.white),
-        snackPosition: SnackPosition.BOTTOM,
-        margin: const EdgeInsets.all(12),
-        duration: const Duration(seconds: 2),
-      );
+  /// Memperbarui path poster film dari hasil jepretan kamera dan menyimpannya ke SQLite.
+  Future<void> setPosterPath(String id, String path) async {
+    final target = cariFilmById(id);
+    if (target == null) return;
+
+    final diperbarui = target.copyWith(posterPath: path);
+    if (!kIsWeb) {
+      await _dbHelper.updateItem(diperbarui);
+      final terbaru = await _dbHelper.readItem();
+      daftarFilm.assignAll(terbaru);
+    } else {
+      final index = daftarFilm.indexWhere((f) => f.id == id);
+      if (index != -1) {
+        daftarFilm[index] = diperbarui;
+        daftarFilm.refresh();
+      }
     }
+
+    Get.snackbar(
+      'Poster Disimpan',
+      'Poster untuk "${diperbarui.judul}" berhasil diperbarui.',
+      backgroundColor: Colors.deepPurple.shade600,
+      colorText: Colors.white,
+      icon: const Icon(Icons.photo_camera, color: Colors.white),
+      snackPosition: SnackPosition.BOTTOM,
+      margin: const EdgeInsets.all(12),
+      duration: const Duration(seconds: 2),
+    );
   }
 
   /// Mengganti filter genre aktif (ketuk genre yang sama untuk reset ke semua).
