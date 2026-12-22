@@ -7,6 +7,7 @@ import 'beranda_page.dart';
 import 'film_list_page.dart';
 import 'profil_page.dart';
 import 'rekomendasi_page.dart';
+import 'watchlist_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -19,6 +20,7 @@ class HomePage extends StatelessWidget {
       BerandaPage(),
       FilmListPage(),
       RekomendasiPage(),
+      WatchlistPage(),
       ProfilPage(),
     ];
 
@@ -37,12 +39,17 @@ class HomePage extends StatelessWidget {
             NavigationDestination(
               icon: Icon(Icons.movie_outlined),
               selectedIcon: Icon(Icons.movie_rounded),
-              label: 'Daftar Film',
+              label: 'Film',
             ),
             NavigationDestination(
               icon: Icon(Icons.public_outlined),
               selectedIcon: Icon(Icons.public_rounded),
-              label: 'Rekomendasi',
+              label: 'API',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.playlist_play_outlined),
+              selectedIcon: Icon(Icons.playlist_play_rounded),
+              label: 'Watchlist',
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline),

@@ -1,16 +1,27 @@
 // Entry point aplikasi MyMovieList dengan GetMaterialApp, dependency injection GetX, dan tema konsisten.
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'controllers/film_controller.dart';
+import 'controllers/firestore_controller.dart';
 import 'controllers/http_controller.dart';
 import 'pages/home_page.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (!kIsWeb) {
+    try {
+      await Firebase.initializeApp();
+    } catch (e) {
+      debugPrint('Firebase initialization skipped/failed: $e');
+    }
+  }
   Get.put(FilmController());
   Get.put(HttpController());
+  Get.put(FirestoreController());
   runApp(const MyMovieListApp());
 }
 
