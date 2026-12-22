@@ -8,6 +8,7 @@ import '../models/film.dart';
 import '../utils/statistik.dart';
 import '../widgets/kartu_film.dart';
 import 'film_detail_page.dart';
+import 'lokasi_bioskop_page.dart';
 
 class BerandaPage extends StatelessWidget {
   const BerandaPage({super.key});
@@ -217,6 +218,32 @@ class BerandaPage extends StatelessWidget {
                 ),
               );
             }),
+            const SizedBox(height: 16),
+            // Akses Cepat Fitur Maps & Place (Modul 14 - OpenStreetMap)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Card(
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: theme.colorScheme.primaryContainer,
+                    child: Icon(
+                      Icons.map_rounded,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                  title: const Text(
+                    'Lokasi Bioskop & Tempat Nonton',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: const Text(
+                    'Tandai & simpan lokasi menonton lewat OpenStreetMap',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Get.to(() => const LokasiBioskopPage()),
+                ),
+              ),
+            ),
             const SizedBox(height: 24),
           ],
         ),

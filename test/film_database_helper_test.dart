@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mymovielist/helpers/film_database_helper.dart';
 import 'package:mymovielist/models/film.dart';
+import 'package:mymovielist/models/lokasi_nonton.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -162,5 +163,35 @@ void main() {
         expect(hasil.first.rating, 9.5);
       },
     );
+
+    test('addLokasi, readLokasi, deleteLokasi, dan persistensi tabel lokasi_nonton', () async {
+      final lokasi = LokasiNonton(
+        id: 'loc-1',
+        filmId: 'f-1',
+        filmJudul: 'Interstellar',
+        namaTempat: 'CGV PVJ Bandung',
+        address: 'Jl. Sukajadi No. 137-139, Bandung',
+        latitude: -6.8898,
+        longitude: 107.5957,
+        createdAt: DateTime(2026, 12, 22),
+      );
+
+      await helper.addLokasi(lokasi);
+      await helper.close();
+
+      final helperBaru = FilmDatabaseHelper(
+        customPath: dbPath,
+        seedInitialData: false,
+      );
+      final tersimpan = await helperBaru.readLokasi();
+      expect(tersimpan.length, 1);
+      expect(tersimpan.first.namaTempat, 'CGV PVJ Bandung');
+      expect(tersimpan.first.filmJudul, 'Interstellar');
+      expect(tersimpan.first.latitude, closeTo(-6.8898, 0.0001));
+
+      await helperBaru.deleteLokasi('loc-1');
+      expect(await helperBaru.readLokasi(), isEmpty);
+      await helperBaru.close();
+    });
   });
 }

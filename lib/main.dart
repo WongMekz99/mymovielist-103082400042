@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'controllers/film_controller.dart';
 import 'controllers/firestore_controller.dart';
 import 'controllers/http_controller.dart';
+import 'controllers/lokasi_controller.dart';
 import 'pages/home_page.dart';
 
 Future<void> main() async {
@@ -22,6 +23,7 @@ Future<void> main() async {
   Get.put(FilmController());
   Get.put(HttpController());
   Get.put(FirestoreController());
+  Get.put(LokasiController());
   runApp(const MyMovieListApp());
 }
 

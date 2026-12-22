@@ -4,9 +4,11 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../models/film.dart';
+import '../models/lokasi_nonton.dart';
 
 class FilmDatabaseHelper {
   static const String tableName = 'films';
+  static const String lokasiTableName = 'lokasi_nonton';
   static const String _defaultDbName = 'mymovielist.db';
 
   final String? customPath;
@@ -26,11 +28,17 @@ class FilmDatabaseHelper {
 
     _database = await openDatabase(
       dbPath,
-      version: 1,
+      version: 2,
       onCreate: (database, version) async {
         await createTable(database);
+        await createLokasiTable(database);
         if (seedInitialData) {
           await _seedSampleFilms(database);
+        }
+      },
+      onUpgrade: (database, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await createLokasiTable(database);
         }
       },
     );
@@ -140,6 +148,48 @@ class FilmDatabaseHelper {
   Future<int> deleteItem(String id) async {
     final database = await db();
     return database.delete(tableName, where: 'id = ?', whereArgs: [id]);
+  }
+
+  /// Membuat tabel `lokasi_nonton` untuk menyimpan lokasi bioskop/tempat nonton terhubung dengan film (Modul 14).
+  Future<void> createLokasiTable(Database database) async {
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS $lokasiTableName (
+        id TEXT PRIMARY KEY,
+        film_id TEXT,
+        film_judul TEXT NOT NULL,
+        nama_tempat TEXT NOT NULL,
+        address TEXT NOT NULL,
+        latitude REAL NOT NULL,
+        longitude REAL NOT NULL,
+        created_at TEXT NOT NULL
+      )
+    ''');
+  }
+
+  /// Menambahkan satu data lokasi nonton ke tabel `lokasi_nonton`.
+  Future<int> addLokasi(LokasiNonton lokasi) async {
+    final database = await db();
+    return database.insert(
+      lokasiTableName,
+      lokasi.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  /// Membaca seluruh data lokasi nonton dari tabel `lokasi_nonton`.
+  Future<List<LokasiNonton>> readLokasi() async {
+    final database = await db();
+    final rows = await database.query(
+      lokasiTableName,
+      orderBy: 'created_at DESC',
+    );
+    return rows.map(LokasiNonton.fromMap).toList();
+  }
+
+  /// Menghapus satu data lokasi nonton berdasarkan `id`.
+  Future<int> deleteLokasi(String id) async {
+    final database = await db();
+    return database.delete(lokasiTableName, where: 'id = ?', whereArgs: [id]);
   }
 
   /// Menutup koneksi database SQLite.
