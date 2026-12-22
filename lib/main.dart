@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'controllers/film_controller.dart';
+import 'controllers/http_controller.dart';
 import 'pages/home_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   Get.put(FilmController());
+  Get.put(HttpController());
   runApp(const MyMovieListApp());
 }
 

@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'beranda_page.dart';
 import 'film_list_page.dart';
 import 'profil_page.dart';
+import 'rekomendasi_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -14,7 +15,12 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final tabAktif = 0.obs;
 
-    const halaman = <Widget>[BerandaPage(), FilmListPage(), ProfilPage()];
+    const halaman = <Widget>[
+      BerandaPage(),
+      FilmListPage(),
+      RekomendasiPage(),
+      ProfilPage(),
+    ];
 
     return Obx(
       () => Scaffold(
@@ -32,6 +38,11 @@ class HomePage extends StatelessWidget {
               icon: Icon(Icons.movie_outlined),
               selectedIcon: Icon(Icons.movie_rounded),
               label: 'Daftar Film',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.public_outlined),
+              selectedIcon: Icon(Icons.public_rounded),
+              label: 'Rekomendasi',
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline),
